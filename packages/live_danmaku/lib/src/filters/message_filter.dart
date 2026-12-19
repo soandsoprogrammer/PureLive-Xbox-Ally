@@ -198,13 +198,14 @@ final class DanmakuMessageFilter {
     if (settings.filterSuspectedAutomated && message.suspectedAutomated) return true;
     final color = message.color;
     if (settings.coloredOnly && color.r == color.g && color.g == color.b) return true;
+    if (settings.minUserLevel <= 0 && settings.minFansLevel <= 0) return false;
     int? level(int? numeric, String display) {
       final value = numeric ?? int.tryParse(display.trim());
       return value != null && value >= 0 ? value : null;
     }
 
-    final user = level(message.userLevelValue, message.userLevel);
-    final fans = level(message.fansLevelValue, message.fansLevel);
+    final user = settings.minUserLevel > 0 ? level(message.userLevelValue, message.userLevel) : null;
+    final fans = settings.minFansLevel > 0 ? level(message.fansLevelValue, message.fansLevel) : null;
     return (settings.minUserLevel > 0 && user != null && user < settings.minUserLevel) ||
         (settings.minFansLevel > 0 && fans != null && fans < settings.minFansLevel);
   }
